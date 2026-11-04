@@ -1,6 +1,5 @@
 ---
 type LocationItem = {
-  number: string;
   slug: string;
   name: string;
   city: string;
@@ -20,9 +19,8 @@ const { locations } = Astro.props;
 <!-- Seccion: Ubicaciones destacadas -->
 <section id="ubicaciones" class="dark-section locations-section" data-reveal-group>
   <div class="location-list">
-    {locations.map(({ number, slug, name, city, type, address, mapsUrl, contact }) => (
+    {locations.map(({ slug, name, city, type, address, mapsUrl, contact }) => (
       <article class="location-row motion-row motion-location" data-reveal>
-        <span class="row-number">{number}</span>
         <h2>{name}</h2>
         <a class={type === 'Tienda' ? 'tag filled' : 'tag'} href={mapsUrl} target="_blank" rel="noreferrer">Ubicación</a>
         <p>

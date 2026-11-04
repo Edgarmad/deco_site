@@ -444,29 +444,34 @@ footer h2,
 }
 
 .location-row {
-  grid-template-columns: 58px minmax(240px, 1fr) 120px minmax(270px, 440px) 48px;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(250px, 440px) 48px;
   min-height: 154px;
   padding: 0 6.6vw;
   border-bottom-color: var(--line);
 }
 
 .location-row h2 {
-  font-size: clamp(2.4rem, 3.8vw, 4.2rem);
+  font-size: clamp(1.8rem, 2.8vw, 3.2rem);
   letter-spacing: -0.05em;
 }
 
 .location-row p {
   margin: 0;
   color: #aeb3ae;
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   line-height: 1.5;
+}
+
+.location-row .tag {
+  justify-self: start;
+  font-size: 0.8rem;
 }
 
 .location-contact {
   display: block;
   margin-top: 8px;
   color: var(--white);
-  font-size: 0.72rem;
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -1028,17 +1033,22 @@ footer p {
   }
 
   .location-row {
-    grid-template-columns: 48px 1fr 48px;
+    grid-template-columns: minmax(0, 1fr) 48px;
   }
 
   .location-row p,
-  .tag {
-    grid-column: 2 / -1;
+  .location-row .tag {
+    grid-column: 1;
     text-align: left;
   }
 
   .location-row {
     padding: 28px 24px;
+  }
+
+  .location-row .round-button {
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
 
   .projects-layout,
@@ -1189,11 +1199,11 @@ footer p {
   }
 
   .location-row {
-    grid-template-columns: 34px 1fr 24px;
+    grid-template-columns: minmax(0, 1fr) 24px;
   }
 
   .location-row h2 {
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 800;
     letter-spacing: 0.04em;
     line-height: 1;
