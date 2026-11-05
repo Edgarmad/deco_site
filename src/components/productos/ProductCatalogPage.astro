@@ -13,6 +13,7 @@ const { products, categories } = Astro.props;
 const familyProducts = products;
 const accessoryGroups = {
   panels: ['Ángulo WPC', 'Bolsa de Grapas (lambrin)', 'Adhesivo Superbond', 'Pistola Calafateadora'],
+  beams: ['Soporte Giratorio para Viga WPC'],
   flooring: ['Soclo SPC', 'Perfil de Transición Piso SPC', 'Perfil de Remate Piso SPC'],
   exterior: ['Ángulo ASA 6*4', 'Ángulo Coextruido 5*5', 'Quilla WPC 40*25', 'Grapa Deck']
 };
@@ -232,6 +233,7 @@ const filterLabels = {
     let accessoryGroup = '';
     if (hasTypeSelection && selectedType && selectedType !== 'accesorios') {
       if (currentMacro === 'exterior') accessoryGroup = 'exterior';
+      else if (selectedType === 'vigas-wpc') accessoryGroup = 'beams';
       else if (selectedType === 'piso-spc') accessoryGroup = 'flooring';
       else if (['lambrin', 'panel-reforzado-spc', 'plafon-pvc'].includes(selectedType)) accessoryGroup = 'panels';
     }
