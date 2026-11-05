@@ -11,6 +11,22 @@ type Props = {
 
 const { products, categories } = Astro.props;
 const familyProducts = products;
+const accessoryGroups = {
+  panels: ['Ángulo WPC', 'Bolsa de Grapas (lambrin)', 'Adhesivo Superbond', 'Pistola Calafateadora'],
+  flooring: ['Soclo SPC', 'Perfil de Transición Piso SPC', 'Perfil de Remate Piso SPC'],
+  exterior: ['Ángulo ASA 6*4', 'Ángulo Coextruido 5*5', 'Quilla WPC 40*25', 'Grapa Deck']
+};
+const normalizeName = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const accessories = new Map(products
+  .filter((product) => product.categorySlug === 'accesorios')
+  .map((product) => [normalizeName(product.name), product]));
+const relatedGroups = Object.entries(accessoryGroups).map(([key, names]) => ({
+  key,
+  products: names.flatMap((name) => {
+    const product = accessories.get(normalizeName(name));
+    return product ? [product] : [];
+  })
+})).filter((group) => group.products.length > 0);
 const colors = Array.from(new Set(products.flatMap(product => product.variants.flatMap(variant => variant.colors.map(color => color.name))))).sort((a, b) => a.localeCompare(b, 'es'));
 const productTypes = Array.from(
   products.reduce((types, product) => {
@@ -88,6 +104,12 @@ const filterLabels = {
           <ProductGrid products={familyProducts} level="family" />
           <ProductGrid products={products} level="variant" />
           <ProductPagination total={products.length} />
+          {relatedGroups.map((group) => (
+            <section class="catalog-accessories" data-accessory-group={group.key} aria-labelledby={`accessories-${group.key}`} hidden>
+              <h2 id={`accessories-${group.key}`}>Accesorios compatibles</h2>
+              <ProductGrid products={group.products} related />
+            </section>
+          ))}
         </div>
       </div>
     )}
@@ -96,7 +118,8 @@ const filterLabels = {
 
 <!-- Seccion: Interacciones de catalogo -->
 <script>
-  const cards = Array.from(document.querySelectorAll('[data-product-card]')).filter((card): card is HTMLElement => card instanceof HTMLElement);
+  const cards = Array.from(document.querySelectorAll('[data-catalog-grid] [data-product-card]')).filter((card): card is HTMLElement => card instanceof HTMLElement);
+  const accessorySections = document.querySelectorAll<HTMLElement>('[data-accessory-group]');
   const tabs = Array.from(document.querySelectorAll('[data-macro-tab]')).filter((tab): tab is HTMLButtonElement => tab instanceof HTMLButtonElement);
   const categoryFilters = Array.from(document.querySelectorAll('[data-category-filter]')).filter((input): input is HTMLInputElement => input instanceof HTMLInputElement);
   const variantFilters = Array.from(document.querySelectorAll('[data-variant-filter]')).filter((input): input is HTMLInputElement => input instanceof HTMLInputElement);
@@ -146,6 +169,12 @@ const filterLabels = {
   const sortCards = (items: HTMLElement[]) => {
     const sortValue = sortSelect instanceof HTMLSelectElement ? sortSelect.value : 'featured';
     return [...items].sort((firstCard, secondCard) => {
+      if (currentMacro === 'exterior' && sortValue === 'featured') {
+        const accessoryDifference = Number(firstCard.dataset.category === 'accesorios')
+          - Number(secondCard.dataset.category === 'accesorios');
+        if (accessoryDifference !== 0) return accessoryDifference;
+      }
+
       if (sortValue === 'name') {
         return (firstCard.dataset.name ?? '').localeCompare(secondCard.dataset.name ?? '', 'es');
       }
@@ -196,6 +225,17 @@ const filterLabels = {
       card.hidden = false;
       card.style.order = String(index);
     });
+
+    const selectedTypes = new Set(filteredCards.map((card) => card.dataset.category));
+    const selectedType = selectedTypes.size === 1 ? selectedTypes.values().next().value : undefined;
+    const hasTypeSelection = categoryFilters.some((input) => input.checked) || variantFilters.some((input) => input.checked);
+    let accessoryGroup = '';
+    if (hasTypeSelection && selectedType && selectedType !== 'accesorios') {
+      if (currentMacro === 'exterior') accessoryGroup = 'exterior';
+      else if (selectedType === 'piso-spc') accessoryGroup = 'flooring';
+      else if (['lambrin', 'panel-reforzado-spc', 'plafon-pvc'].includes(selectedType)) accessoryGroup = 'panels';
+    }
+    accessorySections.forEach((section) => { section.hidden = section.dataset.accessoryGroup !== accessoryGroup; });
 
     if (emptyState instanceof HTMLElement) emptyState.hidden = filteredCards.length > 0;
     if (prevButton instanceof HTMLButtonElement) prevButton.disabled = currentPage <= 1;
@@ -313,6 +353,15 @@ const filterLabels = {
 </script>
 
 <style>
+  .catalog-accessories {
+    margin-top: 48px;
+  }
+
+  .catalog-accessories > h2 {
+    margin: 0 0 24px;
+    font-size: clamp(1.35rem, 2.5vw, 2rem);
+  }
+
   .catalog-section {
     padding: 0 6.4vw;
     background: var(--white);
