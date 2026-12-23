@@ -13,6 +13,19 @@ import { getProjects } from '../services/projectService';
 import { getHomeHeroVideoUrl, getHomeCovers } from '../services/siteSettingsService';
 
 export const prerender = false;
+
+const siteName = 'DECO ABC Mérida';
+const title = 'Lambrín WPC en Mérida | Expertos en WPC | Precios de Importador';
+const description = 'Lambrín interior y exterior, deck sintético, wall cladding y mármol PVC en Mérida. Compra directo al importador. Calidad premium y precios competitivos para tu proyecto.';
+const homeUrl = new URL('/', Astro.url.origin).href;
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteName,
+  alternateName: 'DECO ABC',
+  url: homeUrl
+};
+
 const [products, cmsCategories, cmsLocations, cmsProjects, homeHeroVideoUrl] = await Promise.all([getProducts(), getProductCategories(), getLocations(), getProjects(), getHomeHeroVideoUrl()]);
 const homeCovers = await getHomeCovers();
 
@@ -45,10 +58,17 @@ const projectItems = cmsProjects.map(project => ({ ...project, type: project.cat
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Deco, revestimientos premium para interiores, exteriores y proyectos arquitectónicos." />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={homeUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={homeUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify(website)} />
     <link rel="icon" href="/assets/favicon.ico" />
     <script src="/assets/scripts/deco-motion.js" defer></script>
-    <title>Deco | Revestimientos Premium</title>
+    <title>{title}</title>
   </head>
   <body>
     <SiteHeader currentPath="/" />
